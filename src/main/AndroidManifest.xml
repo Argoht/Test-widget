@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- special access, granted by the user in Settings > Usage access -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
     <application android:label="Calendrier" android:icon="@drawable/ic_launcher" android:allowBackup="true">
@@ -29,5 +30,25 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_screen_info" />
         </receiver>
+        <receiver android:name=".SportWidget" android:exported="false" android:label="Sport">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_sport_info" />
+        </receiver>
+        <!-- Strava sign-in; also receives the OAuth redirect calwidget://localhost -->
+        <activity android:name=".StravaActivity" android:exported="true" android:label="Sport (Strava)"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog.MinWidth" android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="calwidget" android:host="localhost" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

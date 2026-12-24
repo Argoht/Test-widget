@@ -243,7 +243,7 @@ open class CalWidget : AppWidgetProvider() {
                 ?.let { runCatching { Typeface.Builder(it).setFontVariationSettings("'wght' 400").build() }.getOrNull() }
         }
 
-        private fun dotText(ctx: Context, text: String, sp: Float) = textBitmap(ctx, text, sp, ctx.resources.getFont(R.font.doto), Color.WHITE)
+        fun dotText(ctx: Context, text: String, sp: Float) = textBitmap(ctx, text, sp, ctx.resources.getFont(R.font.doto), Color.WHITE)
 
         // RemoteViews ignores custom fonts on TextViews here, so styled titles are drawn as bitmaps (white ones are tinted by the layout)
         fun textBitmap(ctx: Context, text: String, sp: Float, face: Typeface, ink: Int, tight: Boolean = false): Bitmap {
