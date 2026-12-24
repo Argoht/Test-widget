@@ -94,7 +94,7 @@ class SportWidget : AppWidgetProvider() {
             val act = acts.firstOrNull()
             if (act == null) {
                 rv.setTextViewText(R.id.act_when, if (connected) "4 DERNIÈRES SEMAINES" else "GARMIN · HEALTH CONNECT")
-                rv.setTextViewText(R.id.act_name, if (connected) "Aucune activité" else "Appuie pour connecter")
+                rv.setTextViewText(R.id.act_name, if (connected) "Aucune activité" else "Appuie ici")
                 rv.setOnClickPendingIntent(R.id.act_card, if (connected) sync else settings)
             } else {
                 val day = act.date.toLocalDate()

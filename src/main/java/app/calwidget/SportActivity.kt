@@ -6,7 +6,9 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
+import kotlinx.coroutines.runBlocking
 import kotlin.concurrent.thread
 
 /** Sport widget setup: Health Connect access, demo data, and foreground refresh (opened by a tap on the widget). */
@@ -22,6 +24,7 @@ class SportActivity : Activity() {
         status = TextView(this).apply { textSize = 14f }
         root.addView(status)
         setContentView(root)
+        setFinishOnTouchOutside(false) // a stray tap must not close it mid-setup
 
         when {
             // Health Connect's "why does this app need access" links
@@ -42,6 +45,13 @@ class SportActivity : Activity() {
                     SportWidget.render(this)
                     finish()
                 }
+                // access may already have been granted from the Health Connect settings: then no button is needed
+                thread {
+                    val granted = runCatching {
+                        runBlocking { HealthConnectClient.getOrCreate(this).permissionController.getGrantedPermissions() }
+                    }.getOrDefault(emptySet())
+                    if (Health.PERMISSIONS.first() in granted) runOnUiThread { onGranted() }
+                }
             }
         }
     }
@@ -54,6 +64,11 @@ class SportActivity : Activity() {
             status.text = "Accès refusé. Tu peux réessayer, ou l'autoriser dans Health Connect › Autorisations des applis."
             return
         }
+        onGranted()
+    }
+
+    private fun onGranted() {
+        if (isFinishing) return
         Health.enable(this)
         root.removeAllViews()
         root.addView(status)
