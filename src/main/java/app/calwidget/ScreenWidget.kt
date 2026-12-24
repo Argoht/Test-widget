@@ -21,11 +21,12 @@ import java.time.ZoneId
 /** Today's screen time, in the style of Nothing's "Hors écran" widget. */
 class ScreenWidget : AppWidgetProvider() {
 
-    override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) = render(ctx)
+    // the usage-events query can be slow: keep it off the main thread
+    override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) { kotlin.concurrent.thread { render(ctx) } }
 
     override fun onReceive(ctx: Context, intent: Intent) {
         super.onReceive(ctx, intent)
-        if (intent.action == REFRESH) render(ctx)
+        if (intent.action == REFRESH) kotlin.concurrent.thread { render(ctx) }
     }
 
     companion object {

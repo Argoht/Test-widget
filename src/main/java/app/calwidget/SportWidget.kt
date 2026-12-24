@@ -25,7 +25,7 @@ class SportWidget : AppWidgetProvider() {
     private fun syncAndRender(ctx: Context) {
         render(ctx) // cached data right away
         if (!Health.connected(ctx)) return
-        val pending = goAsync()
+        // plain thread, not goAsync: a slow Health Connect read must not count as the receiver freezing
         thread {
             try {
                 Health.sync(ctx)
@@ -33,7 +33,6 @@ class SportWidget : AppWidgetProvider() {
                 // no background-read permission, or access revoked: keep the cache; the Sport screen refreshes in the foreground
             } finally {
                 render(ctx)
-                pending.finish()
             }
         }
     }
@@ -87,7 +86,8 @@ class SportWidget : AppWidgetProvider() {
             rv.setOnClickPendingIntent(R.id.days, if (connected) sync else settings)
 
             // Day summary: today's latest activity, else the most recent one
-            rv.removeAllViews(R.id.stats)
+            rv.removeAllViews(R.id.stats1)
+            rv.removeAllViews(R.id.stats2)
             val act = acts.firstOrNull()
             if (act == null) {
                 rv.setTextViewText(R.id.act_when, if (connected) "4 dernières semaines" else "Garmin · Health Connect")
@@ -112,11 +112,12 @@ class SportWidget : AppWidgetProvider() {
                     if (act.elevation >= 1) add("${act.elevation.toInt()}" to "m D+")
                     else if (act.avgHr > 0) add("${act.avgHr.toInt()}" to "bpm moy.")
                 }
-                for ((value, label) in stats.take(4)) {
+                for ((i, stat) in stats.take(4).withIndex()) {
+                    val (value, label) = stat
                     val cell = RemoteViews(pkg, R.layout.stat_cell)
                     cell.setTextViewText(R.id.value, value)
                     cell.setTextViewText(R.id.label, label)
-                    rv.addView(R.id.stats, cell)
+                    rv.addView(if (i < 2) R.id.stats1 else R.id.stats2, cell) // 2×2 grid
                 }
                 // opens the app that recorded it (Garmin Connect), or refreshes if it isn't installed
                 val app = ctx.packageManager.getLaunchIntentForPackage(act.origin)
