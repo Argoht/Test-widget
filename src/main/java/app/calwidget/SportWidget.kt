@@ -30,7 +30,7 @@ class SportWidget : AppWidgetProvider() {
         thread {
             try {
                 Health.sync(ctx)
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 // no background-read permission, or access revoked: keep the cache; the Sport screen refreshes in the foreground
             } finally {
                 render(ctx)

@@ -21,10 +21,20 @@ class SportActivity : Activity() {
         super.onCreate(savedInstanceState)
         val pad = (20 * resources.displayMetrics.density).toInt()
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, pad) }
-        status = TextView(this).apply { textSize = 14f }
+        status = TextView(this).apply { textSize = 14f; setTextIsSelectable(true) }
         root.addView(status)
         setContentView(root)
         setFinishOnTouchOutside(false) // a stray tap must not close it mid-setup
+
+        // show (once) the trace of the last crash, selectable so it can be copied and sent
+        App.crashFile(this).takeIf { it.exists() }?.let { f ->
+            root.addView(TextView(this).apply {
+                text = "Erreur précédente (appui long pour copier) :\n" + f.readText()
+                textSize = 10f
+                setTextIsSelectable(true)
+            }, 0)
+            f.delete()
+        }
 
         when {
             // Health Connect's "why does this app need access" links
@@ -48,7 +58,7 @@ class SportActivity : Activity() {
                 // access may already have been granted from the Health Connect settings: then no button is needed
                 thread {
                     val granted = runCatching {
-                        runBlocking { HealthConnectClient.getOrCreate(this).permissionController.getGrantedPermissions() }
+                        runBlocking { HealthConnectClient.getOrCreate(this@SportActivity).permissionController.getGrantedPermissions() }
                     }.getOrDefault(emptySet())
                     if (Health.PERMISSIONS.first() in granted) runOnUiThread { onGranted() }
                 }
@@ -92,8 +102,8 @@ class SportActivity : Activity() {
             val msg = try {
                 Health.sync(this)
                 null
-            } catch (e: Exception) {
-                "Lecture impossible : ${e.message}"
+            } catch (e: Throwable) {
+                "Lecture impossible :\n" + e.stackTraceToString().take(800)
             }
             SportWidget.render(this)
             runOnUiThread {
