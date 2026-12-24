@@ -46,8 +46,44 @@ object Strava {
     /** Exchanges the code from the OAuth redirect for tokens. Network: call off the main thread. */
     fun exchange(ctx: Context, code: String) = saveTokens(ctx, token(ctx, "grant_type" to "authorization_code", "code" to code))
 
+    /** Fills the cache with made-up activities so the widget can be tried without a Strava account. */
+    fun demo(ctx: Context) {
+        val today = java.time.LocalDate.now()
+        // days ago, hour, name, type, km, minutes, D+, avg HR, Relative Effort
+        val rows = listOf(
+            listOf(0, 7, "Footing matinal", "Run", 8.4, 44, 62, 148, 58),
+            listOf(1, 18, "Séance muscu", "WeightTraining", 0.0, 50, 0, 118, 21),
+            listOf(2, 12, "Sortie vélo", "Ride", 42.7, 98, 410, 139, 96),
+            listOf(4, 19, "Fractionné 10×400 m", "Run", 7.1, 38, 25, 172, 112),
+            listOf(6, 9, "Sortie longue", "Run", 18.2, 101, 180, 151, 165),
+            listOf(8, 18, "Footing récup", "Run", 6.0, 35, 30, 135, 28),
+            listOf(10, 7, "Tempo 3×10 min", "Run", 11.3, 55, 70, 163, 121),
+            listOf(13, 10, "Rando", "Hike", 12.5, 210, 640, 112, 54),
+            listOf(15, 18, "Footing", "Run", 9.0, 48, 55, 146, 60),
+            listOf(18, 8, "Vélo", "Ride", 55.0, 120, 520, 144, 130),
+            listOf(21, 19, "VMA 6×1000 m", "Run", 9.6, 46, 40, 175, 140),
+            listOf(24, 9, "Sortie longue", "Run", 20.1, 112, 210, 149, 170),
+        )
+        val a = JSONArray()
+        rows.forEachIndexed { i, r ->
+            val date = today.minusDays((r[0] as Int).toLong()).atTime(r[1] as Int, 0)
+            a.put(JSONObject().put("id", 1000L + i).put("name", r[2]).put("sport_type", r[3])
+                .put("distance", (r[4] as Double) * 1000).put("moving_time", (r[5] as Int) * 60)
+                .put("total_elevation_gain", r[6]).put("start_date_local", "${date}:00Z")
+                .put("average_heartrate", r[7]).put("suffer_score", r[8]))
+        }
+        val zones = """{"heart_rate":{"zones":[{"min":0,"max":125},{"min":125,"max":150},{"min":150,"max":168},{"min":168,"max":182},{"min":182,"max":-1}]}}"""
+        prefs(ctx).edit().putString("activities", a.toString()).putString("zones", zones)
+            .putString("refresh_token", DEMO).putLong("expires_at", Long.MAX_VALUE).putString("athlete", "données fictives").apply()
+    }
+
+    fun isDemo(ctx: Context) = prefs(ctx).getString("refresh_token", null) == DEMO
+
+    private const val DEMO = "demo"
+
     /** Fetches the last 4 weeks of activities and the heart-rate zones into the cache. Network: call off the main thread. */
     fun sync(ctx: Context) {
+        if (isDemo(ctx)) return
         val token = validToken(ctx)
         val after = System.currentTimeMillis() / 1000 - 28 * 86_400
         val acts = get("https://www.strava.com/api/v3/athlete/activities?after=$after&per_page=100", token)

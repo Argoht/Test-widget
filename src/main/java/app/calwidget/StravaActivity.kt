@@ -78,6 +78,14 @@ class StravaActivity : Activity() {
                         finish()
                     }
                 })
+                root.addView(Button(this).apply {
+                    text = "Essayer avec des données fictives"
+                    setOnClickListener {
+                        Strava.demo(this@StravaActivity)
+                        SportWidget.render(this@StravaActivity)
+                        finish()
+                    }
+                })
             }
         }
     }
