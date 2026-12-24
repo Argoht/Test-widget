@@ -65,25 +65,28 @@ class SportWidget : AppWidgetProvider() {
                     if (week.size > 1) "s" else "")
             rv.setOnClickPendingIntent(R.id.header, if (connected) sync else settings)
 
-            // Week: red disc on days with an activity, red ring on today
+            // Last week then this week: accent disc + sport emoji on days with an activity, ring on today
+            rv.removeAllViews(R.id.days_prev)
             rv.removeAllViews(R.id.days)
-            val activeDays = week.map { it.date.toLocalDate() }.toSet()
-            for (i in 0..6) {
-                val d = weekStart.plusDays(i.toLong())
+            // acts is newest first, so the day's first activity wins its emoji
+            val dayType = acts.reversed().associate { it.date.toLocalDate() to it.type }
+            for (i in 0..13) {
+                val d = weekStart.minusDays(7).plusDays(i.toLong())
                 val cell = RemoteViews(pkg, R.layout.sport_day)
-                cell.setTextViewText(R.id.dow, DOW[i])
+                if (i < 7) cell.setTextViewText(R.id.dow, DOW[i]) else cell.setViewVisibility(R.id.dow, android.view.View.GONE)
                 cell.setTextViewText(R.id.num, d.dayOfMonth.toString())
+                cell.setTextViewText(R.id.emoji, dayType[d]?.let(SportMath::emoji) ?: "")
                 when {
-                    d in activeDays -> {
+                    d in dayType -> {
                         cell.setInt(R.id.num, "setBackgroundResource", R.drawable.circle_accent)
                         cell.setColorStateList(R.id.num, "setTextColor", R.color.s_on_accent)
                     }
                     d == today -> cell.setInt(R.id.num, "setBackgroundResource", R.drawable.ring_accent)
                     d.isAfter(today) -> cell.setColorStateList(R.id.num, "setTextColor", R.color.s_text3)
                 }
-                rv.addView(R.id.days, cell)
+                rv.addView(if (i < 7) R.id.days_prev else R.id.days, cell)
             }
-            rv.setOnClickPendingIntent(R.id.days, if (connected) sync else settings)
+            rv.setOnClickPendingIntent(R.id.days_box, if (connected) sync else settings)
 
             // Day summary: today's latest activity, else the most recent one
             rv.removeAllViews(R.id.stats1)

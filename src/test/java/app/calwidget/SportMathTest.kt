@@ -36,4 +36,9 @@ class SportMathTest {
         assertEquals("Manque d'aérobie basse", SportMath.focus(doubleArrayOf(200.0, 500.0, 300.0)))
         assertEquals("Équilibrée", SportMath.focus(doubleArrayOf(500.0, 300.0, 200.0)))
     }
+
+    @Test fun emoji() {
+        assertEquals("👟", SportMath.emoji("Run"))
+        assertEquals("💪", SportMath.emoji("Unknown"))
+    }
 }

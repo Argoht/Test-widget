@@ -197,6 +197,11 @@ object SportMath {
         }
     }
 
+    fun emoji(type: String) = mapOf(
+        "Run" to "👟", "Ride" to "🚴", "Walk" to "🚶", "Hike" to "🥾", "Swim" to "🏊", "WeightTraining" to "🏋️",
+        "Yoga" to "🧘", "Rowing" to "🚣", "Elliptical" to "🏃",
+    )[type] ?: "💪"
+
     fun typeLabel(type: String) = mapOf(
         "Run" to "Course", "Ride" to "Vélo", "Walk" to "Marche", "Hike" to "Randonnée", "Swim" to "Natation",
         "WeightTraining" to "Musculation", "Workout" to "Entraînement", "Yoga" to "Yoga", "Rowing" to "Aviron",

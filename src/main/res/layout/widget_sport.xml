@@ -10,10 +10,14 @@
             android:textColor="@color/s_accent" android:singleLine="true" android:ellipsize="end"/>
     </LinearLayout>
 
-    <LinearLayout android:id="@+id/days" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"/>
+    <LinearLayout android:id="@+id/days_box" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:orientation="vertical">
+        <LinearLayout android:id="@+id/days_prev" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <LinearLayout android:id="@+id/days" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"/>
+    </LinearLayout>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:layout_marginTop="14dp" android:baselineAligned="false">
+        android:layout_marginTop="12dp" android:baselineAligned="false">
 
         <LinearLayout android:id="@+id/act_card" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
             android:orientation="vertical" android:background="@drawable/bg_sport_card" android:padding="16dp">
