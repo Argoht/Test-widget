@@ -6,4 +6,13 @@
     <color name="fg3">#B4B4B4</color>
     <color name="line">#CFCFCF</color>
     <color name="btn">#E6E6E6</color>
+    <color name="s_bg">@android:color/system_neutral1_10</color>
+    <color name="s_card">@android:color/system_neutral2_50</color>
+    <color name="s_text">@android:color/system_neutral1_900</color>
+    <color name="s_text2">@android:color/system_neutral2_600</color>
+    <color name="s_text3">@android:color/system_neutral2_400</color>
+    <color name="s_accent">@android:color/system_accent1_600</color>
+    <color name="s_accent2">@android:color/system_accent3_500</color>
+    <color name="s_track">@android:color/system_neutral2_200</color>
+    <color name="s_on_accent">@android:color/white</color>
 </resources>

@@ -7,7 +7,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.Typeface
 import android.os.Bundle
 import android.widget.RemoteViews
 import java.time.DayOfWeek
@@ -48,7 +47,6 @@ class SportWidget : AppWidgetProvider() {
             if (ids.isEmpty()) return
             val pkg = ctx.packageName
             val rv = RemoteViews(pkg, R.layout.widget_sport)
-            val serif = CalWidget.nothingSerif ?: Typeface.SERIF
             // Health Connect reads are reliable only in the foreground, so a tap refreshes through the Sport screen
             val sync = PendingIntent.getActivity(
                 ctx, 1, Intent(ctx, SportActivity::class.java).setAction(SportActivity.REFRESH).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -63,7 +61,6 @@ class SportWidget : AppWidgetProvider() {
             val weekStart = today.with(DayOfWeek.MONDAY)
             val week = acts.filter { !it.date.toLocalDate().isBefore(weekStart) }
 
-            rv.setImageViewBitmap(R.id.title, CalWidget.dotText(ctx, "SPORT", 15f))
             rv.setTextViewText(R.id.week_total, if (week.isEmpty()) "" else
                 "${SportMath.km(week.sumOf { it.distance })} km · ${SportMath.duration(week.sumOf { it.moving })} · ${week.size} séance" +
                     if (week.size > 1) "s" else "")
@@ -79,11 +76,11 @@ class SportWidget : AppWidgetProvider() {
                 cell.setTextViewText(R.id.num, d.dayOfMonth.toString())
                 when {
                     d in activeDays -> {
-                        cell.setInt(R.id.num, "setBackgroundResource", R.drawable.circle_red)
-                        cell.setTextColor(R.id.num, Color.WHITE)
+                        cell.setInt(R.id.num, "setBackgroundResource", R.drawable.circle_accent)
+                        cell.setColorStateList(R.id.num, "setTextColor", R.color.s_on_accent)
                     }
-                    d == today -> cell.setInt(R.id.num, "setBackgroundResource", R.drawable.ring_red)
-                    d.isAfter(today) -> cell.setColorStateList(R.id.num, "setTextColor", R.color.fg3)
+                    d == today -> cell.setInt(R.id.num, "setBackgroundResource", R.drawable.ring_accent)
+                    d.isAfter(today) -> cell.setColorStateList(R.id.num, "setTextColor", R.color.s_text3)
                 }
                 rv.addView(R.id.days, cell)
             }
@@ -93,17 +90,17 @@ class SportWidget : AppWidgetProvider() {
             rv.removeAllViews(R.id.stats)
             val act = acts.firstOrNull()
             if (act == null) {
-                rv.setTextViewText(R.id.act_when, if (connected) "4 DERNIÈRES SEMAINES" else "GARMIN · HEALTH CONNECT")
+                rv.setTextViewText(R.id.act_when, if (connected) "4 dernières semaines" else "Garmin · Health Connect")
                 rv.setTextViewText(R.id.act_name, if (connected) "Aucune activité" else "Appuie ici")
                 rv.setOnClickPendingIntent(R.id.act_card, if (connected) sync else settings)
             } else {
                 val day = act.date.toLocalDate()
                 val whenText = when (day) {
-                    today -> "AUJOURD'HUI"
-                    today.minusDays(1) -> "HIER"
-                    else -> day.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.FRENCH)).uppercase(Locale.FRENCH)
+                    today -> "Aujourd'hui"
+                    today.minusDays(1) -> "Hier"
+                    else -> day.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.FRENCH)).replaceFirstChar { it.titlecase() }
                 }
-                rv.setTextViewText(R.id.act_when, "$whenText · ${SportMath.typeLabel(act.type).uppercase(Locale.FRENCH)}")
+                rv.setTextViewText(R.id.act_when, "$whenText · ${SportMath.typeLabel(act.type)}")
                 rv.setTextViewText(R.id.act_name, act.name)
                 val stats = buildList {
                     if (act.distance > 0) add(SportMath.km(act.distance) to "km")
@@ -117,7 +114,7 @@ class SportWidget : AppWidgetProvider() {
                 }
                 for ((value, label) in stats.take(4)) {
                     val cell = RemoteViews(pkg, R.layout.stat_cell)
-                    cell.setImageViewBitmap(R.id.value, CalWidget.textBitmap(ctx, value, 18f, serif, Color.WHITE, tight = true))
+                    cell.setTextViewText(R.id.value, value)
                     cell.setTextViewText(R.id.label, label)
                     rv.addView(R.id.stats, cell)
                 }

@@ -1,61 +1,64 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@drawable/bg_widget" android:padding="14dp">
+    android:orientation="vertical" android:background="@drawable/bg_sport" android:padding="18dp">
 
     <LinearLayout android:id="@+id/header" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-        <ImageView android:id="@+id/title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tint="@color/fg"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sport"
+            android:textSize="18sp" android:textStyle="bold" android:textColor="@color/s_text"/>
         <TextView android:id="@+id/week_total" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-            android:gravity="end" android:textSize="11sp" android:textColor="#D71921" android:singleLine="true"/>
+            android:layout_marginStart="12dp" android:gravity="end" android:textSize="13sp" android:textStyle="bold"
+            android:textColor="@color/s_accent" android:singleLine="true" android:ellipsize="end"/>
     </LinearLayout>
 
-    <LinearLayout android:id="@+id/days" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"/>
+    <LinearLayout android:id="@+id/days" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"/>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:layout_marginTop="10dp" android:baselineAligned="false">
+        android:layout_marginTop="14dp" android:baselineAligned="false">
 
-        <LinearLayout android:id="@+id/act_card" android:layout_width="0dp" android:layout_weight="1.3" android:layout_height="match_parent"
-            android:orientation="vertical" android:background="@drawable/bg_card" android:padding="12dp">
+        <LinearLayout android:id="@+id/act_card" android:layout_width="0dp" android:layout_weight="1.5" android:layout_height="match_parent"
+            android:orientation="vertical" android:background="@drawable/bg_sport_card" android:padding="16dp">
             <TextView android:id="@+id/act_when" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:textSize="10sp" android:textColor="@color/fg2" android:singleLine="true" android:letterSpacing="0.05"/>
+                android:textSize="12sp" android:textColor="@color/s_accent" android:textStyle="bold" android:singleLine="true" android:ellipsize="end"/>
             <TextView android:id="@+id/act_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
-                android:textSize="14sp" android:textColor="@color/fg" android:singleLine="true" android:ellipsize="end"/>
+                android:textSize="17sp" android:textStyle="bold" android:textColor="@color/s_text" android:maxLines="2" android:ellipsize="end"/>
             <TextView android:layout_width="wrap_content" android:layout_height="0dp" android:layout_weight="1"/>
             <LinearLayout android:id="@+id/stats" android:layout_width="match_parent" android:layout_height="wrap_content"/>
         </LinearLayout>
 
         <LinearLayout android:id="@+id/load_card" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-            android:layout_marginStart="8dp" android:orientation="vertical" android:background="@drawable/bg_card" android:padding="10dp">
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="INTENSITÉ · 4 SEM."
-                android:textSize="9sp" android:textColor="@color/fg2" android:letterSpacing="0.1" android:singleLine="true"/>
+            android:layout_marginStart="10dp" android:orientation="vertical" android:background="@drawable/bg_sport_card" android:padding="16dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Intensité · 4 semaines"
+                android:textSize="12sp" android:textColor="@color/s_text2" android:singleLine="true" android:ellipsize="end"/>
             <TextView android:id="@+id/focus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
-                android:textSize="13sp" android:textColor="@color/fg" android:singleLine="true" android:ellipsize="end"/>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp">
+                android:textSize="15sp" android:textStyle="bold" android:textColor="@color/s_text" android:maxLines="2" android:ellipsize="end"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="0dp" android:layout_weight="1"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
                 <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                    android:text="Anaérobie" android:textSize="10sp" android:textColor="@color/fg2" android:singleLine="true"/>
+                    android:text="Anaérobie" android:textSize="12sp" android:textColor="@color/s_text2" android:singleLine="true"/>
                 <TextView android:id="@+id/val_an" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:textSize="10sp" android:textColor="@color/fg"/>
+                    android:textSize="12sp" android:textStyle="bold" android:textColor="@color/s_text"/>
             </LinearLayout>
             <ProgressBar android:id="@+id/bar_an" style="@android:style/Widget.Material.ProgressBar.Horizontal"
-                android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="2dp"
-                android:progressDrawable="@drawable/bar" android:progressTint="#D71921" android:max="100"/>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp">
+                android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="4dp"
+                android:progressDrawable="@drawable/bar_sport" android:progressTint="@color/s_accent" android:max="100"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
                 <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                    android:text="Aérobie haute" android:textSize="10sp" android:textColor="@color/fg2" android:singleLine="true"/>
+                    android:text="Aérobie haute" android:textSize="12sp" android:textColor="@color/s_text2" android:singleLine="true"/>
                 <TextView android:id="@+id/val_hi" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:textSize="10sp" android:textColor="@color/fg"/>
+                    android:textSize="12sp" android:textStyle="bold" android:textColor="@color/s_text"/>
             </LinearLayout>
             <ProgressBar android:id="@+id/bar_hi" style="@android:style/Widget.Material.ProgressBar.Horizontal"
-                android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="2dp"
-                android:progressDrawable="@drawable/bar" android:progressTint="@color/fg" android:max="100"/>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp">
+                android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="4dp"
+                android:progressDrawable="@drawable/bar_sport" android:progressTint="@color/s_accent2" android:max="100"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
                 <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                    android:text="Aérobie basse" android:textSize="10sp" android:textColor="@color/fg2" android:singleLine="true"/>
+                    android:text="Aérobie basse" android:textSize="12sp" android:textColor="@color/s_text2" android:singleLine="true"/>
                 <TextView android:id="@+id/val_lo" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:textSize="10sp" android:textColor="@color/fg"/>
+                    android:textSize="12sp" android:textStyle="bold" android:textColor="@color/s_text"/>
             </LinearLayout>
             <ProgressBar android:id="@+id/bar_lo" style="@android:style/Widget.Material.ProgressBar.Horizontal"
-                android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="2dp"
-                android:progressDrawable="@drawable/bar" android:progressTint="@color/fg3" android:max="100"/>
+                android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="4dp"
+                android:progressDrawable="@drawable/bar_sport" android:progressTint="@color/s_text3" android:max="100"/>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
