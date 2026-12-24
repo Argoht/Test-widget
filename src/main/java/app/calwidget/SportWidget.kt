@@ -40,6 +40,16 @@ class SportWidget : AppWidgetProvider() {
     companion object {
         private val DOW = arrayOf("L", "M", "M", "J", "V", "S", "D")
 
+        /** Emoji fonts are coloured and RemoteViews can't tint text, so draw it as a bitmap and drop the colour. */
+        private fun grayEmoji(ctx: Context, emoji: String): android.graphics.Bitmap {
+            val src = CalWidget.textBitmap(ctx, emoji, 12f, android.graphics.Typeface.DEFAULT, Color.BLACK)
+            val out = android.graphics.Bitmap.createBitmap(src.width, src.height, android.graphics.Bitmap.Config.ARGB_8888)
+            val gray = android.graphics.ColorMatrix().apply { setSaturation(0f) }
+            android.graphics.Canvas(out).drawBitmap(src, 0f, 0f,
+                android.graphics.Paint().apply { colorFilter = android.graphics.ColorMatrixColorFilter(gray) })
+            return out
+        }
+
         fun render(ctx: Context) {
             val mgr = AppWidgetManager.getInstance(ctx)
             val ids = mgr.getAppWidgetIds(ComponentName(ctx, SportWidget::class.java))
@@ -75,7 +85,7 @@ class SportWidget : AppWidgetProvider() {
                 val cell = RemoteViews(pkg, R.layout.sport_day)
                 if (i < 7) cell.setTextViewText(R.id.dow, DOW[i]) else cell.setViewVisibility(R.id.dow, android.view.View.GONE)
                 cell.setTextViewText(R.id.num, d.dayOfMonth.toString())
-                cell.setTextViewText(R.id.emoji, dayType[d]?.let(SportMath::emoji) ?: "")
+                dayType[d]?.let { cell.setImageViewBitmap(R.id.emoji, grayEmoji(ctx, SportMath.emoji(it))) }
                 when {
                     d in dayType -> {
                         cell.setInt(R.id.num, "setBackgroundResource", R.drawable.circle_accent)
