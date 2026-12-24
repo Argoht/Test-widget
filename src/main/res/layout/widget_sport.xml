@@ -20,7 +20,7 @@
             <TextView android:id="@+id/act_when" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:textSize="12sp" android:textColor="@color/s_accent" android:textStyle="bold" android:singleLine="true" android:ellipsize="end"/>
             <TextView android:id="@+id/act_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
-                android:textSize="17sp" android:textStyle="bold" android:textColor="@color/s_text" android:maxLines="2" android:ellipsize="end"/>
+                android:textSize="15sp" android:textStyle="bold" android:textColor="@color/s_text" android:maxLines="2" android:ellipsize="end"/>
             <TextView android:layout_width="wrap_content" android:layout_height="0dp" android:layout_weight="1"/>
             <LinearLayout android:id="@+id/stats1" android:layout_width="match_parent" android:layout_height="wrap_content"/>
             <LinearLayout android:id="@+id/stats2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"/>
