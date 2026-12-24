@@ -32,7 +32,7 @@
 
         <LinearLayout android:id="@+id/load_card" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
             android:layout_marginStart="10dp" android:orientation="vertical" android:background="@drawable/bg_sport_card" android:padding="16dp">
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Intensité · 4 sem."
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Intensité · semaine"
                 android:textSize="12sp" android:textColor="@color/s_text2" android:singleLine="true" android:ellipsize="end"/>
             <TextView android:id="@+id/focus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
                 android:textSize="15sp" android:textStyle="bold" android:textColor="@color/s_text" android:maxLines="2" android:ellipsize="end"/>

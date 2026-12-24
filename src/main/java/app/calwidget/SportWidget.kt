@@ -140,7 +140,7 @@ class SportWidget : AppWidgetProvider() {
 
             // Training intensity over the 4 weeks, from each workout's heart-rate samples
             val load = DoubleArray(3)
-            for (a in acts) for (k in 0..2) load[k] += a.load[k]
+            for (a in week) for (k in 0..2) load[k] += a.load[k] // current week, Monday to Sunday
             val max = load.maxOrNull()!!.coerceAtLeast(1.0)
             rv.setTextViewText(R.id.focus, if (connected) SportMath.focus(load) else "—")
             for ((i, bar) in listOf(R.id.bar_lo to R.id.val_lo, R.id.bar_hi to R.id.val_hi, R.id.bar_an to R.id.val_an).withIndex()) {
