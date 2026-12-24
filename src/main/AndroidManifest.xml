@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.READ_CALENDAR" />
-    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_DISTANCE" />
+    <uses-permission android:name="android.permission.health.READ_ELEVATION_GAINED" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+    <!-- Health Connect app on Android 13 and older -->
+    <queries><package android:name="com.google.android.apps.healthdata" /></queries>
     <!-- special access, granted by the user in Settings > Usage access -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
     <application android:label="Calendrier" android:icon="@drawable/ic_launcher" android:allowBackup="true">
@@ -36,19 +42,24 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_sport_info" />
         </receiver>
-        <!-- Strava sign-in; also receives the OAuth redirect calwidget://localhost -->
-        <activity android:name=".StravaActivity" android:exported="true" android:label="Sport (Strava)"
-            android:theme="@android:style/Theme.DeviceDefault.Dialog.MinWidth" android:taskAffinity="">
+        <activity android:name=".SportActivity" android:exported="true" android:label="Sport"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog.MinWidth" android:taskAffinity="" android:excludeFromRecents="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Health Connect privacy rationale, Android 13 and older -->
             <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="calwidget" android:host="localhost" />
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
             </intent-filter>
         </activity>
+        <!-- Health Connect privacy rationale, Android 14 and newer -->
+        <activity-alias android:name=".ViewPermissionUsageActivity" android:exported="true"
+            android:targetActivity=".SportActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
     </application>
 </manifest>

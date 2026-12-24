@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
-import android.net.Uri
 import android.os.Bundle
 import android.widget.RemoteViews
 import java.time.DayOfWeek
@@ -17,29 +16,22 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.concurrent.thread
 
-/** Week of Strava activities, the day's (or latest) activity, and a 4-week training-intensity breakdown. */
+/** Week of workouts (from Health Connect), the day's (or latest) activity, and a 4-week training-intensity breakdown. */
 class SportWidget : AppWidgetProvider() {
 
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) = syncAndRender(ctx)
 
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, opts: Bundle) = render(ctx)
 
-    override fun onReceive(ctx: Context, intent: Intent) {
-        super.onReceive(ctx, intent)
-        if (intent.action == SYNC) syncAndRender(ctx)
-    }
-
     private fun syncAndRender(ctx: Context) {
         render(ctx) // cached data right away
-        if (!Strava.connected(ctx)) return
+        if (!Health.connected(ctx)) return
         val pending = goAsync()
         thread {
             try {
-                Strava.sync(ctx)
-            } catch (e: Unauthorized) {
-                Strava.disconnect(ctx)
+                Health.sync(ctx)
             } catch (e: Exception) {
-                // offline or Strava down: keep showing the cache
+                // no background-read permission, or access revoked: keep the cache; the Sport screen refreshes in the foreground
             } finally {
                 render(ctx)
                 pending.finish()
@@ -48,7 +40,6 @@ class SportWidget : AppWidgetProvider() {
     }
 
     companion object {
-        private const val SYNC = "app.calwidget.SPORT_SYNC"
         private val DOW = arrayOf("L", "M", "M", "J", "V", "S", "D")
 
         fun render(ctx: Context) {
@@ -58,15 +49,16 @@ class SportWidget : AppWidgetProvider() {
             val pkg = ctx.packageName
             val rv = RemoteViews(pkg, R.layout.widget_sport)
             val serif = CalWidget.nothingSerif ?: Typeface.SERIF
-            val sync = PendingIntent.getBroadcast(
-                ctx, 0, Intent(ctx, SportWidget::class.java).setAction(SYNC),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            // Health Connect reads are reliable only in the foreground, so a tap refreshes through the Sport screen
+            val sync = PendingIntent.getActivity(
+                ctx, 1, Intent(ctx, SportActivity::class.java).setAction(SportActivity.REFRESH).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE
             )
             val settings = PendingIntent.getActivity(
-                ctx, 0, Intent(ctx, StravaActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE
+                ctx, 0, Intent(ctx, SportActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE
             )
-            val connected = Strava.connected(ctx)
-            val acts = if (connected) Strava.activities(ctx) else emptyList()
+            val connected = Health.connected(ctx)
+            val acts = if (connected) Health.activities(ctx) else emptyList()
             val today = LocalDate.now()
             val weekStart = today.with(DayOfWeek.MONDAY)
             val week = acts.filter { !it.date.toLocalDate().isBefore(weekStart) }
@@ -101,7 +93,7 @@ class SportWidget : AppWidgetProvider() {
             rv.removeAllViews(R.id.stats)
             val act = acts.firstOrNull()
             if (act == null) {
-                rv.setTextViewText(R.id.act_when, if (connected) "4 DERNIÈRES SEMAINES" else "STRAVA")
+                rv.setTextViewText(R.id.act_when, if (connected) "4 DERNIÈRES SEMAINES" else "GARMIN · HEALTH CONNECT")
                 rv.setTextViewText(R.id.act_name, if (connected) "Aucune activité" else "Appuie pour connecter")
                 rv.setOnClickPendingIntent(R.id.act_card, if (connected) sync else settings)
             } else {
@@ -129,20 +121,15 @@ class SportWidget : AppWidgetProvider() {
                     cell.setTextViewText(R.id.label, label)
                     rv.addView(R.id.stats, cell)
                 }
-                rv.setOnClickPendingIntent(R.id.act_card, PendingIntent.getActivity(
-                    ctx, 0, Intent(Intent.ACTION_VIEW, Uri.parse("https://www.strava.com/activities/${act.id}"))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    PendingIntent.FLAG_IMMUTABLE
-                ))
+                // opens the app that recorded it (Garmin Connect), or refreshes if it isn't installed
+                val app = ctx.packageManager.getLaunchIntentForPackage(act.origin)
+                rv.setOnClickPendingIntent(R.id.act_card, if (app == null) sync else
+                    PendingIntent.getActivity(ctx, 2, app.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE))
             }
 
-            // Training intensity over the 4 weeks: Relative Effort (or minutes) bucketed by average-HR zone
+            // Training intensity over the 4 weeks, from each workout's heart-rate samples
             val load = DoubleArray(3)
-            val zones = if (connected) Strava.zoneBounds(ctx) else null
-            if (zones != null) for (a in acts) {
-                if (a.avgHr <= 0) continue
-                load[SportMath.bucket(a.avgHr, zones.first, zones.second)] += if (a.effort > 0) a.effort else a.moving / 60.0
-            }
+            for (a in acts) for (k in 0..2) load[k] += a.load[k]
             val max = load.maxOrNull()!!.coerceAtLeast(1.0)
             rv.setTextViewText(R.id.focus, if (connected) SportMath.focus(load) else "—")
             for ((i, bar) in listOf(R.id.bar_lo to R.id.val_lo, R.id.bar_hi to R.id.val_hi, R.id.bar_an to R.id.val_an).withIndex()) {

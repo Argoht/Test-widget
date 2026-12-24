@@ -1,0 +1,96 @@
+package app.calwidget
+
+import android.app.Activity
+import android.content.Intent
+import android.os.Bundle
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.health.connect.client.PermissionController
+import kotlin.concurrent.thread
+
+/** Sport widget setup: Health Connect access, demo data, and foreground refresh (opened by a tap on the widget). */
+class SportActivity : Activity() {
+    private val contract = PermissionController.createRequestPermissionResultContract()
+    private lateinit var root: LinearLayout
+    private lateinit var status: TextView
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, pad) }
+        status = TextView(this).apply { textSize = 14f }
+        root.addView(status)
+        setContentView(root)
+
+        when {
+            // Health Connect's "why does this app need access" links
+            intent.action == "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" || intent.action == "android.intent.action.VIEW_PERMISSION_USAGE" ->
+                status.text = "Le widget Sport lit tes séances, ta fréquence cardiaque, tes distances et ton dénivelé " +
+                    "pour les afficher sur l'écran d'accueil. Ces données restent sur le téléphone."
+            !Health.available(this) ->
+                status.text = "Health Connect n'est pas disponible sur ce téléphone. Mets à jour Android ou installe Health Connect depuis le Play Store."
+            intent.action == REFRESH && Health.connected(this) -> refresh(closeAfter = true)
+            Health.connected(this) -> showConnected()
+            else -> {
+                status.text = "1. Dans Garmin Connect : Paramètres › Health Connect (ou Applis connectées), " +
+                    "active le partage des activités et de la fréquence cardiaque.\n" +
+                    "2. Autorise ensuite le widget à lire ces données."
+                button("Autoriser l'accès") { startActivityForResult(contract.createIntent(this, Health.PERMISSIONS), 1) }
+                button("Essayer avec des données fictives") {
+                    Health.demo(this)
+                    SportWidget.render(this)
+                    finish()
+                }
+            }
+        }
+    }
+
+    @Deprecated("Plain Activity result API, to avoid pulling androidx.activity in")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val granted = contract.parseResult(resultCode, data)
+        if (granted.isEmpty()) {
+            status.text = "Accès refusé. Tu peux réessayer, ou l'autoriser dans Health Connect › Autorisations des applis."
+            return
+        }
+        Health.enable(this)
+        root.removeAllViews()
+        root.addView(status)
+        refresh(closeAfter = false)
+    }
+
+    private fun showConnected() {
+        status.text = if (Health.isDemo(this)) "Le widget affiche des données fictives."
+        else "Le widget lit tes séances depuis Health Connect."
+        button("Actualiser") { refresh(closeAfter = true) }
+        button(if (Health.isDemo(this)) "Quitter le mode démo" else "Déconnecter") {
+            Health.disconnect(this)
+            SportWidget.render(this)
+            finish()
+        }
+    }
+
+    private fun refresh(closeAfter: Boolean) {
+        status.text = "Lecture de Health Connect…"
+        thread {
+            val msg = try {
+                Health.sync(this)
+                null
+            } catch (e: Exception) {
+                "Lecture impossible : ${e.message}"
+            }
+            SportWidget.render(this)
+            runOnUiThread {
+                if (msg == null && closeAfter) finish() else status.text = msg ?: "Widget Sport à jour ✓"
+            }
+        }
+    }
+
+    private fun button(label: String, onClick: () -> Unit) =
+        root.addView(Button(this).apply { text = label; setOnClickListener { onClick() } })
+
+    companion object {
+        const val REFRESH = "app.calwidget.SPORT_REFRESH"
+    }
+}
