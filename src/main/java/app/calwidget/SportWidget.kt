@@ -48,12 +48,14 @@ class SportWidget : AppWidgetProvider() {
     companion object {
         private const val SYNC = "app.calwidget.SPORT_SYNC"
 
-        /** Health Connect can't notify other apps of new data, so poll it: a workout appears at most ~15 min after Garmin syncs. */
+        /** Health Connect can't notify other apps of new data, so poll it.
+         *  shortcut: Android has no manifest-registered unlock broadcast; a non-wakeup alarm is held while the phone sleeps
+         *  and delivered when it wakes, so a short period gives "sync on unlock" without a foreground service. */
         fun scheduleSync(ctx: Context) {
             val pi = PendingIntent.getBroadcast(ctx, 0, Intent(ctx, SportWidget::class.java).setAction(SYNC),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             // non-wakeup: while the phone sleeps it waits, then runs as soon as the screen turns on
-            ctx.getSystemService(android.app.AlarmManager::class.java).set(android.app.AlarmManager.RTC, System.currentTimeMillis() + 15 * 60_000, pi)
+            ctx.getSystemService(android.app.AlarmManager::class.java).set(android.app.AlarmManager.RTC, System.currentTimeMillis() + 5 * 60_000, pi)
         }
 
         private val DOW = arrayOf("L", "M", "M", "J", "V", "S", "D")

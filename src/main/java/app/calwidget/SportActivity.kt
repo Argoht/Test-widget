@@ -87,7 +87,7 @@ class SportActivity : Activity() {
 
     private fun showConnected() {
         status.text = if (Health.isDemo(this)) "Le widget affiche des données fictives."
-        else "Le widget lit tes séances depuis Health Connect et vérifie toutes les 15 min s'il y en a de nouvelles." +
+        else "Le widget lit tes séances depuis Health Connect et vérifie s'il y en a de nouvelles à chaque réveil du téléphone (et toutes les 5 min écran allumé)." +
             (Health.bgError(this)?.let {
                 "\n\n⚠ L'actualisation automatique a échoué : $it\nDans Santé Connect › Calendrier, active « Accéder aux données en arrière-plan »."
             } ?: "")
@@ -104,7 +104,7 @@ class SportActivity : Activity() {
         thread {
             val msg = try {
                 Health.sync(this)
-                SportWidget.scheduleSync(this) // (re)starts the 15-min chain, e.g. after a reboot
+                SportWidget.scheduleSync(this) // (re)starts the polling chain, e.g. after a reboot
                 null
             } catch (e: Throwable) {
                 "Lecture impossible :\n" + e.stackTraceToString().take(800)
