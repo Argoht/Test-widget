@@ -48,6 +48,8 @@ object Health {
     fun isDemo(ctx: Context) = prefs(ctx).getString("mode", null) == DEMO
     fun enable(ctx: Context) = prefs(ctx).edit().putString("mode", LIVE).apply()
     fun disconnect(ctx: Context) = prefs(ctx).edit().clear().apply()
+    fun bgError(ctx: Context) = prefs(ctx).getString("bg_error", null)
+    fun setBgError(ctx: Context, msg: String?) = prefs(ctx).edit().putString("bg_error", msg).apply()
 
     /** Reads the last 4 weeks of workouts into the cache. Blocking: call off the main thread. */
     fun sync(ctx: Context) {

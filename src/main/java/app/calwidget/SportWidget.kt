@@ -22,22 +22,40 @@ class SportWidget : AppWidgetProvider() {
 
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, opts: Bundle) = render(ctx)
 
+    override fun onReceive(ctx: Context, intent: Intent) {
+        super.onReceive(ctx, intent)
+        if (intent.action == SYNC) syncAndRender(ctx)
+    }
+
     private fun syncAndRender(ctx: Context) {
         render(ctx) // cached data right away
-        if (!Health.connected(ctx)) return
+        if (!Health.connected(ctx) || Health.isDemo(ctx)) return
         // plain thread, not goAsync: a slow Health Connect read must not count as the receiver freezing
         thread {
             try {
                 Health.sync(ctx)
+                Health.setBgError(ctx, null)
             } catch (e: Throwable) {
-                // no background-read permission, or access revoked: keep the cache; the Sport screen refreshes in the foreground
+                // usually the background-read permission is missing: keep the cache, and say so on the Sport screen
+                Health.setBgError(ctx, e.message ?: e.javaClass.simpleName)
             } finally {
                 render(ctx)
+                scheduleSync(ctx)
             }
         }
     }
 
     companion object {
+        private const val SYNC = "app.calwidget.SPORT_SYNC"
+
+        /** Health Connect can't notify other apps of new data, so poll it: a workout appears at most ~15 min after Garmin syncs. */
+        fun scheduleSync(ctx: Context) {
+            val pi = PendingIntent.getBroadcast(ctx, 0, Intent(ctx, SportWidget::class.java).setAction(SYNC),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            // non-wakeup: while the phone sleeps it waits, then runs as soon as the screen turns on
+            ctx.getSystemService(android.app.AlarmManager::class.java).set(android.app.AlarmManager.RTC, System.currentTimeMillis() + 15 * 60_000, pi)
+        }
+
         private val DOW = arrayOf("L", "M", "M", "J", "V", "S", "D")
 
         /** Emoji fonts are coloured and RemoteViews can't tint text, so draw it as a bitmap and drop the colour. */
@@ -140,7 +158,8 @@ class SportWidget : AppWidgetProvider() {
 
             // Training intensity over the 4 weeks, from each workout's heart-rate samples
             val load = DoubleArray(3)
-            for (a in week) for (k in 0..2) load[k] += a.load[k] // current week, Monday to Sunday
+            val last7 = acts.filter { !it.date.toLocalDate().isBefore(today.minusDays(6)) }
+            for (a in last7) for (k in 0..2) load[k] += a.load[k] // rolling 7 days, today included
             val max = load.maxOrNull()!!.coerceAtLeast(1.0)
             rv.setTextViewText(R.id.focus, if (connected) SportMath.focus(load) else "—")
             for ((i, bar) in listOf(R.id.bar_lo to R.id.val_lo, R.id.bar_hi to R.id.val_hi, R.id.bar_an to R.id.val_an).withIndex()) {
